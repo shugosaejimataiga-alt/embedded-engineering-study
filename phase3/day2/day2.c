@@ -262,3 +262,109 @@ int readByte(const uint8_t *p, size_t count, size_t index)
     }
 
 }
+
+
+
+======================================================================================
+
+
+
+【課題】
+配列の指定位置から、安全に通信データを
+読み出すプログラムを作成してください。
+
+【仕様】
+
+① main関数で以下の配列を宣言する。
+
+   uint8_t data[] = {0x05, 0xAB, 0x00, 0xFF};
+
+② 配列の要素数を取得する。
+
+③ getByteという関数を作成する。
+
+   引数：
+   ・読み取り専用の配列の先頭アドレス
+   ・配列の要素数（count）
+   ・読み出したい位置（index）
+
+   戻り値：
+   ・指定位置が配列の範囲内なら、その要素の値
+   ・指定位置が配列の範囲外なら、-1
+
+④ main関数からgetByte関数を4回呼び出す。
+
+   指定する添字：0、2、3、4
+
+⑤ 戻り値をそれぞれ10進数で表示する。
+
+【条件】
+・適切なデータ型を使用する。
+・配列の範囲外にはアクセスしない。
+・有効な配列の先頭アドレスが渡されるものとする。
+
+
+
+#include <stdio.h>
+#include <stdint.h>
+#include <stddef.h>
+
+int getByte(const uint8_t *p, size_t count, size_t index);
+
+int main(void)
+{
+  uint8_t data[] = {0x05, 0xAB, 0x00, 0xFF};
+
+  size_t count = sizeof(data) / sizeof(data[0]);
+
+  size_t index = 0;
+
+  int result;
+
+  result = getByte(data, count, index);
+  printf("%d\n", result);
+
+  index = 2;
+  result = getByte(data, count, index);
+  printf("%d\n", result);
+
+  index = 3;
+  result = getByte(data, count, index);
+  printf("%d\n", result);
+
+  index = 4;
+  result = getByte(data, count, index);
+  printf("%d\n", result);
+
+  return 0;
+}
+
+
+int getByte(const uint8_t *p, size_t count, size_t index)
+{
+  if (index >= count) {
+    return -1;
+  } else {
+    return p[index];
+  }
+}
+
+
+----------------------------------------------------------------
+
+
+
+#include <stdio.h>
+#include <stdint.h>
+#include <stddef.h>
+
+int main(void)
+{
+  uint8_t data[] = {0x05, 0xAB, 0x00, 0xFF};
+
+  size_t count = sizeof(data) / sizeof(data[0]);
+
+  size_t index;
+
+  int result;
+}

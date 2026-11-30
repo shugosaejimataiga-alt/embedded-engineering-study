@@ -2149,7 +2149,7 @@ int main(void)
 
   for (int i = 0; i < 3; i++) {
     printf("%s ", p[i].name);
-    printf(" %d ", p[i].battery);
+    printf("%d ", p[i].battery);
     
     if (p[i].status == RUN) {
       printf("RUN\n");
@@ -2158,7 +2158,7 @@ int main(void)
     }
   }
 
-  printf("%s\n", &p[1]->name[2]);
+  printf("%s\n", &p[1].name[2]);
 }
 
 void updateVehicles(Vehicle *p, int count)
@@ -2175,4 +2175,173 @@ void updateVehicles(Vehicle *p, int count)
       p[i].status = RUN;
     }
   }
+}
+
+
+
+======================================================================================================
+
+
+
+# Day26｜レベル5・コード演習②
+
+## 問題：センサーの測定データ管理システム
+
+以下の仕様を満たすC言語のプログラムを、最初から作成してください。
+
+## ① マクロの定義
+
+#define を使用して、次の2つを定義してください。
+
+- SENSOR_COUNT：3
+- READING_COUNT：3
+
+配列の要素数、関数への引数、繰り返し処理では、対応するマクロを使用してください。
+
+## ② 列挙型の定義
+
+typedef enum を使用して、Status型を定義してください。
+
+状態は以下の2つです。
+
+- NORMAL
+- ALERT
+
+## ③ 構造体の定義
+
+typedef struct を使用して、Sensor型を定義してください。
+
+| メンバー名 | 型 |
+|---|---|
+| name | char型の16要素配列 |
+| readings | int型のREADING_COUNT要素配列 |
+| status | Status型 |
+
+## ④ main関数
+
+Sensor型の構造体配列 sensors を作成し、次の3件のデータで初期化してください。
+
+| name | readings | status |
+|---|---|---|
+| "TEMP" | {20, 30, 40} | NORMAL |
+| "PRESS" | {65, 75, 85} | NORMAL |
+| "LIGHT" | {45, 55, 65} | ALERT |
+
+続いて、以下の処理を実装してください。
+
+1. sensorsの先頭を指すポインタ変数pを宣言する。
+2. const char *型の変数titleに"SENSOR REPORT"を設定する。
+3. updateSensors関数を呼び出し、各センサーの状態を更新する。
+4. titleを表示する。
+5. for文を使用し、各センサーについて次の情報を表示する。
+   - センサー名
+   - 測定値の平均
+   - 更新後の状態
+6. 最後に、2番目のセンサー名の3文字目から末尾までを表示する。
+
+状態はNORMALなら"NORMAL"、ALERTなら"ALERT"と表示してください。
+
+## ⑤ calculateAverage関数
+
+次の関数を作成してください。
+
+- 関数名：calculateAverage
+- 戻り値：int
+- 引数①：const int *型のポインタ
+- 引数②：要素数を表すint型のcount
+
+処理：
+
+1. 受け取った配列のすべての値を合計する。
+2. 合計をcountで割り、整数の平均値を返す。
+
+※countには1以上の値が渡されるものとします。
+
+## ⑥ updateSensors関数
+
+次の関数を作成してください。
+
+- 関数名：updateSensors
+- 戻り値：void
+- 引数①：Sensor型へのポインタ
+- 引数②：センサー数を表すint型のcount
+
+処理：
+
+1. すべてのセンサーを順番に確認する。
+2. 各センサーのreadings配列をcalculateAverage関数に渡す。
+3. 平均値が60以上なら、statusをALERTに変更する。
+4. 平均値が60未満なら、statusをNORMALに変更する。
+5. 測定値そのものは変更しない。
+
+## ⑦ 期待する実行結果
+
+```text
+SENSOR REPORT
+TEMP 30 NORMAL
+PRESS 75 ALERT
+LIGHT 55 NORMAL
+ESS
+```
+
+## ⑧ 作成条件
+
+- #includeから関数定義まで、プログラム全体を書く。
+- 関数プロトタイプ宣言を書く。
+- マクロSENSOR_COUNT、READING_COUNTを使用する。
+- 構造体配列とポインタを使用する。
+- for文、if文を使用する。
+- printfの%c、%s、%dを適切に使い分ける。
+- 新しいライブラリや未習の構文は不要。
+- ヒントなしで作成する。
+
+## ⑨ 採点方針
+
+- 間違いがあれば、誤り箇所・正しい表記・理由を説明する。
+- 未理解の表記があれば、その表記だけを復習する。
+- 指示があるまで次の問題には進まない。
+
+
+#include <stdio.h>
+#define SENSOR_COUNT 3
+#define READING_COUNT 3
+
+typedef enum {
+  NORMAL,
+  ALERT
+} Status;
+
+typedef struct {
+  char name[16];
+  int readings[READING_COUNT];
+  Status status;
+} Sensor;
+
+
+void updateSensors(Sensor *p, int count);
+
+int main(void)
+{
+  Sensor sensors[] {
+    {"TEMP", {20, 30, 40}, NORMAL},
+    {"PRESS", {65, 75, 85}, NORMAL},
+    {"LIGHT", {45, 55, 65}, ALERT}
+  };
+
+  Sensor *p = sensors;
+
+  const char *title = "SENSOR REPORT";
+
+  int count = sizeof(sensors) / sizeof(sensors[0]);
+
+  updateSensors(p, count);
+}
+
+
+void updateSensors(Sensor *p, int count)
+{
+    for (int i = 0; i < count; i++) {
+
+      calculateAverage(p[i].readings)
+    }
 }
