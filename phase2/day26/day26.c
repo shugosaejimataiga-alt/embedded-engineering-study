@@ -2320,9 +2320,11 @@ typedef struct {
 
 void updateSensors(Sensor *p, int count);
 
+int calculateAverage(const int *readings, int count);
+
 int main(void)
 {
-  Sensor sensors[] {
+  Sensor sensors[SENSOR_COUNT] = {
     {"TEMP", {20, 30, 40}, NORMAL},
     {"PRESS", {65, 75, 85}, NORMAL},
     {"LIGHT", {45, 55, 65}, ALERT}
@@ -2332,16 +2334,55 @@ int main(void)
 
   const char *title = "SENSOR REPORT";
 
-  int count = sizeof(sensors) / sizeof(sensors[0]);
+  int answer;
 
-  updateSensors(p, count);
+  updateSensors(p, SENSOR_COUNT);
+
+  printf("%s\n", title);
+
+  for (int i = 0; i < SENSOR_COUNT; i++) {
+
+    answer = calculateAverage(p[i].readings, READING_COUNT);
+
+    printf("%s ", p[i].name);
+    printf("%d ", answer);
+
+    if (p[i].status == NORMAL) {
+      printf("NORMAL\n");
+    } else {
+      printf("ALERT\n");
+    }
+  }
+
+  printf("%s\n", &p[1].name[2]);
+
+  return 0;
 }
 
 
 void updateSensors(Sensor *p, int count)
 {
-    for (int i = 0; i < count; i++) {
+  int total;
 
-      calculateAverage(p[i].readings)
-    }
+  for (int i = 0; i < count; i++) {
+
+      total = calculateAverage(p[i].readings, READING_COUNT);
+
+      if (total >= 60) {
+        p[i].status = ALERT;
+      } else {
+        p[i].status = NORMAL;
+      }
+  }
+}
+
+int calculateAverage(const int *readings, int count)
+{
+  int total = 0;
+
+  for (int i = 0; i < count; i++) {
+    total += readings[i];
+  }
+
+  return total / count;
 }
