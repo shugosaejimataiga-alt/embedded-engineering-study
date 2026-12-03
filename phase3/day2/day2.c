@@ -358,6 +358,8 @@ int getByte(const uint8_t *p, size_t count, size_t index)
 #include <stdint.h>
 #include <stddef.h>
 
+int getByte(const uint8_t *p, size_t count, size_t index);
+
 int main(void)
 {
   uint8_t data[] = {0x05, 0xAB, 0x00, 0xFF};
@@ -367,4 +369,113 @@ int main(void)
   size_t index;
 
   int result;
+
+  for (size_t i = 0; i <= count; i++) {
+
+    index = i;
+
+    if (index != 1) {
+
+      result = getByte(data, count, index);
+
+      printf("%d\n", result);
+
+    }
+  }
+
+  return 0;
+}
+
+
+int getByte(const uint8_t *p, size_t count, size_t index)
+{
+  if (index >= count) {
+    return -1;
+  } else {
+    return p[index];
+  }
+}
+
+
+
+=======================================================================================================
+
+
+
+【課題】
+配列の指定位置から、安全に通信データを
+読み出すプログラムを作成してください。
+
+【仕様】
+
+① main関数で以下の配列を宣言する。
+
+   uint8_t rx[] = {0x08, 0x00, 0xA2, 0xFF, 0x15};
+
+② 配列の要素数を取得する。
+
+③ readDataという関数を作成する。
+
+   引数：
+   ・読み取り専用の配列の先頭アドレス
+   ・配列の要素数（count）
+   ・読み出したい位置（index）
+
+   戻り値：
+   ・指定位置が範囲内なら、その要素の値
+   ・指定位置が範囲外なら、-1
+
+④ main関数からreadData関数を5回呼び出す。
+
+   指定する添字：0、1、3、4、5
+
+⑤ 戻り値をそれぞれ10進数で表示する。
+
+【条件】
+・適切なデータ型を使用する。
+・配列の範囲外にはアクセスしない。
+・有効な配列の先頭アドレスが渡されるものとする。
+・for文を使用してもよい。
+
+
+#include <stdio.h>
+#include <stdint.h>
+#include <stddef.h>
+
+int readData(const uint8_t *p, size_t count, size_t index);
+
+int main(void)
+{
+  uint8_t rx[] = {0x08, 0x00, 0xA2, 0xFF, 0x15};
+
+  size_t count = sizeof(rx) / sizeof(rx[0]);
+
+  size_t index = 0;
+
+  int answer;
+
+  for (size_t i = 0; i <= count; i++) {
+
+    index = i;
+
+    if (index != 2) {
+
+      answer = readData(rx, count, index);
+
+      printf("%d\n", answer);
+
+    }
+  }
+
+  return 0;
+}
+
+
+int readData(const uint8_t *p, size_t count, size_t index)
+{
+  if (index >= count) {
+    return -1;
+  } else {
+    return p[index];
+  }
 }
