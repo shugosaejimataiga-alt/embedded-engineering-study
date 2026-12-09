@@ -252,10 +252,122 @@ volatileとはコンパイラの最適化によって、変数への読み書き
 #include <stdio.h>
 #include <stdint.h>
 
-#define TX_COMPLETE 0x02
-#define RX_COMPLETE 0x10
-#define TIMEOUT     0x40
-#define ERROR       0x80
+#define TX_COMPLETE 0x02 //00000010
+#define RX_COMPLETE 0x10 //00010000
+#define TIMEOUT     0x40 //01000000
+#define ERROR       0x80 //10000000
+
+int main(void)
+{
+    volatile uint8_t flags = 0x42; //01000010
+
+    flags |= RX_COMPLETE; //01010010
+
+    flags &= ~TX_COMPLETE; // 11111101 -> 01010000
+
+    if ((flags & TIMEOUT) != 0) {
+        printf("TIMEOUT\n");
+    }
+
+    return 0;
+}
+
+---------------------------------------------------
+
+【第1問】
+
+volatile uint8_t flags = 0x42;
+
+① この時点での flags の値を8桁の2進数で表してください。
+01000010
+
+② どの機能がONになっているかを答えてください。
+TX_COMPLETEとTIMEOUTが起動している。
+
+---------------------------------------------------
+
+【第2問】
+
+現在の flags の値は 0x42 です。
+
+以下の処理を実行します。
+
+flags |= RX_COMPLETE;
+
+① 処理後の flags の値を8桁の2進数で表してください。
+01010010
+
+② 処理後の flags の値を16進数で表してください。
+2 + 16 + 64 = 82
+0x52
+
+③ どのビットが変更され、その他のビットはどうなるかを説明してください。
+RX_COMPLETEのbitフラグが1になり、他は同じ
+
+---------------------------------------------------
+
+【第3問】
+
+現在の flags の値は 0x52 です。
+
+以下の処理を実行します。
+
+flags &= ~TX_COMPLETE;
+
+① 処理後の flags の値を8桁の2進数で表してください。
+01010000
+
+② 処理後の flags の値を16進数で表してください。
+16 + 64 = 80
+0x50
+
+③ どのビットが変更され、その他のビットはどうなるかを説明してください。
+TX_COMPLETEのbitフラグが0になる。他は同じ
+
+---------------------------------------------------
+
+【第4問】
+
+現在の flags の値は 0x50 です。
+
+#define TIMEOUT 0x40
+
+以下の処理を実行します。
+
+if ((flags & TIMEOUT) != 0) {
+    printf("TIMEOUT\n");
+}
+
+① TIMEOUT は出力されるか答えてください。
+出力される
+
+② なぜその結果になるのか、自分の言葉で説明してください。
+flags & TIMEOUTを計算して、01010000と01000000を&演算して、0じゃなければprintfなので、0じゃないのでTIMEOUTが出力される。
+
+----------------------------------------------------
+
+【第5問】
+
+以下のように変数を定義しています。
+
+volatile uint8_t flags = 0x42;
+
+① volatile を付けることで、どのような働きがあるか説明してください。
+volatileがついている変数は、処理の時に読み書きの省略を防ぐ働きがある
+
+② volatile を付けるだけで、処理の競合を防ぐことはできるか答えてください。
+処理の競合は防げない。
+
+③ ②の回答について、その理由を説明してください。
+あくまで、処理の時に変数の読み書きの省略を防ぐことが出来るだけで、処理の競合である複数ある処理が共通変数を使い、途中のプロセスを中断して片方の処理が変数を読み書きし、予期しない動作が起こるのは防げない。
+
+-----------------------------------------------------
+
+
+【第6問】
+
+以下のプログラムにおいて、割り込み処理や
+ハードウェアによる flags の値の変更はないものとします。
 
 int main(void)
 {
@@ -272,3 +384,145 @@ int main(void)
     return 0;
 }
 
+① このプログラムに volatile は必要ですか？
+必要はない。
+
+② なぜそう判断したのか、自分の言葉で説明してください。
+競合が起きるパターンである、複数の処理が共有変数を使っている場合とペリフェラル = 周辺機能によるレジスタの状態の書き換えがないから。
+
+
+
+=======================================================================================================
+
+
+【Day3 基本問題③：フラグ操作関数の作成】
+
+通信テスターの診断フラグを管理する
+C言語のプログラムを作成してください。
+
+■ 使用するヘッダーファイル
+
+#include <stdio.h>
+#include <stdint.h>
+
+■ ビットマスクの定義
+
+#define TX_COMPLETE 0x01
+#define RX_COMPLETE 0x02
+#define TIMEOUT     0x10
+#define ERROR       0x80
+
+■ flags の初期値
+
+uint8_t flags = 0x11;
+
+
+■ 作成する関数
+
+① setFlag
+
+・引数：flags のアドレス、ビットマスク
+・処理：指定されたビットを1にする
+・戻り値：なし
+・対象外のビットは変更しない
+
+
+② clearFlag
+
+・引数：flags のアドレス、ビットマスク
+・処理：指定されたビットを0にする
+・戻り値：なし
+・対象外のビットは変更しない
+
+
+③ checkFlag
+
+・引数：flags の値、ビットマスク
+・処理：指定されたビットの状態を確認する
+・戻り値：ONなら1、OFFなら0
+・flags の値は変更しない
+
+
+■ main関数で行う処理
+
+① flags を初期化する。
+
+② setFlag 関数を使用して、
+   RX_COMPLETE をONにする。
+
+③ clearFlag 関数を使用して、
+   TX_COMPLETE をOFFにする。
+
+④ checkFlag 関数を使用して、
+   TIMEOUT がONなら「TIMEOUT」と表示する。
+
+⑤ checkFlag 関数を使用して、
+   ERROR がONなら「ERROR」と表示する。
+
+⑥ 最終的な flags の値を16進数で表示する。
+
+
+■ 条件
+
+・関数のプロトタイプ宣言を記述する。
+・ポインタを使用して flags を変更する。
+・ビット演算を使用する。
+・指定されたビット以外は変更しない。
+・割り込み処理やハードウェアによる
+  値の変更はないものとする。
+
+以上の条件を満たすプログラムを
+最初から自力で作成してください。
+
+
+#include <stdio.h>
+#include <stdint.h>
+
+#define TX_COMPLETE 0x01
+#define RX_COMPLETE 0x02
+#define TIMEOUT 0x10
+#define ERROR 0x80
+
+void setFlag(uint8_t *p, uint8_t mask);
+void clearFlag(uint8_t *p, uint8_t mask);
+int checkFlag(uint8_t flags, uint8_t mask);
+
+int main(void)
+{
+   uint8_t flags = 0x11;
+   
+   uint8_t *p = &flags;
+
+   setFlag(p, RX_COMPLETE);
+
+   clearFlag(p, TX_COMPLETE);
+
+   if (checkFlag(flags, TIMEOUT) == 1) {
+      printf("TIMEOUT");
+   }
+
+   if (checkFlag(flags, ERROR) == 1) {
+      printf("ERROR");
+   }
+
+   printf("0x%02X", (unsigned int)flags);
+}
+
+void setFlag(uint8_t *p, uint8_t mask)
+{
+   *p |= mask;
+}
+
+void clearFlag(uint8_t *p, uint8_t mask)
+{
+   *p &= ~mask;
+}
+
+int checkFlag(uint8_t flags, uint8_t mask)
+{
+   if ((flags & mask) != 0) {
+      return 1;
+   } else {
+      return 0;
+   }
+}
