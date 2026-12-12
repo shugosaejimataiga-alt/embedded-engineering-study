@@ -526,3 +526,141 @@ int checkFlag(uint8_t flags, uint8_t mask)
       return 0;
    }
 }
+
+
+
+=======================================================================================================
+
+
+
+【Day3 基本問題③（類題）】
+
+通信テスターの診断フラグを管理する
+C言語のプログラムを作成してください。
+
+■ 使用するヘッダーファイル
+
+#include <stdio.h>
+#include <stdint.h>
+
+■ ビットマスクの定義
+
+#define TX_COMPLETE 0x04
+#define RX_COMPLETE 0x08
+#define TIMEOUT     0x20
+#define ERROR       0x80
+
+■ flags の初期値
+
+uint8_t flags = 0xA4;
+
+
+■ 作成する関数
+
+① setFlag
+
+・引数：flags のアドレス、ビットマスク
+・処理：指定されたビットを1にする
+・戻り値：なし
+
+
+② clearFlag
+
+・引数：flags のアドレス、ビットマスク
+・処理：指定されたビットを0にする
+・戻り値：なし
+
+
+③ checkFlag
+
+・引数：flags の値、ビットマスク
+・処理：指定されたビットの状態を確認する
+・戻り値：ONなら1、OFFなら0
+
+
+■ main関数で行う処理
+
+① flags を初期化する。
+
+② setFlag 関数を使用して、
+   RX_COMPLETE をONにする。
+
+③ clearFlag 関数を使用して、
+   TX_COMPLETE をOFFにする。
+
+④ checkFlag 関数を使用して、
+   TIMEOUT がONなら「TIMEOUT」と表示する。
+
+⑤ checkFlag 関数を使用して、
+   ERROR がONなら「ERROR」と表示する。
+
+⑥ 最終的な flags の値を16進数で表示する。
+
+
+■ 条件
+
+・関数のプロトタイプ宣言を記述する。
+・ポインタを使用して flags を変更する。
+・ビット演算を使用する。
+・操作対象外のビットは変更しない。
+・状態確認では flags の値を変更しない。
+・割り込み処理やハードウェアによる
+  値の変更はないものとする。
+
+以上の条件を満たすプログラムを
+最初から自力で作成してください。
+
+
+#include <stdio.h>
+#include <stdint.h>
+
+#define TX_COMPLETE 0x04
+#define RX_COMPLETE 0x08
+#define TIMEOUT     0x20
+#define ERROR       0x80
+
+void setFlag(uint8_t *p, uint8_t mask);
+void clearFlag(uint8_t *p, uint8_t mask);
+int checkFlag(uint8_t flags, uint8_t mask);
+
+int main(void)
+{
+   uint8_t flags = 0xA4;
+
+   uint8_t *p = &flags;
+
+   setFlag(p, RX_COMPLETE);
+
+   clearFlag(p, TX_COMPLETE);
+
+   if (checkFlag(flags, TIMEOUT) == 1) {
+      printf("TIMEOUT\n");
+   }
+
+   if (checkFlag(flags, ERROR) == 1) {
+      printf("ERROR\n");
+   }
+
+   printf("0x%02X\n", (unsigned int)flags);
+
+   return 0;
+}
+
+void setFlag(uint8_t *p, uint8_t mask)
+{
+   *p |= mask;
+}
+
+void clearFlag(uint8_t *p, uint8_t mask)
+{
+   *p &= ~mask;
+}
+
+int checkFlag(uint8_t flags, uint8_t mask)
+{
+   if ((flags & mask) != 0) {
+      return 1;
+   } else {
+      return 0;
+   }
+}
