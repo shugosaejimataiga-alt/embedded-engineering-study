@@ -661,19 +661,40 @@ checkTransfer
 #include <stdint.h>
 #include <stddef.h>
 
-int checkTransfer(
+uint8_t checkTransfer(
    uint8_t *input, 
    uint8_t *receive, 
    size_t input_length, 
-   input_capacity, 
-   receive_capacity)
+   size_t input_capacity, 
+   size_t receive_capacity)
 {
+   uint8_t error = 0x00;
 
+   if (input == NULL && input_length > 0) {
+      error |= 0x01;
+   }
+
+   if (receive == NULL && input_length > 0) {
+      error |= 0x02;
+   }
+
+   if (input_length > input_capacity) {
+      error |= 0x04;
+   }
+
+   if (input_length > receive_capacity) {
+      error |= 0x08;
+   }
+
+   return error;
 }
 
 2. 戻り値のデータ型を選択した理由
+uint8_tは8bitの値を返すから
 
 3. エラーコードに0x01、0x02、0x04、
    0x08を使用する理由
+それぞれのエラーの種類をbitで分けて、伝えるため。
 
 4. 前問の関数と今回の関数の設計上の違い
+戻り値で1つだけのエラーコードを返すのと。今回のように、8bitで8種類の情報に分けて、その中でエラーの種類を1回で複数情報を渡せる。
